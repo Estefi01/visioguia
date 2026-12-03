@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#08746F">
   <meta name="description" content="VisioGuía: aplicación acompañante del sistema de asistencia para personas con discapacidad visual.">
   <title>VisioGuía - Aplicación acompañante</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,15 +15,18 @@
   <a class="salto" href="#panel">Saltar al panel en vivo</a>
 
   <header class="cabecera">
-    <h1>VisioGuía</h1>
-    <p class="subtitulo">Asistencia para la movilidad, Facatativá</p>
-    <nav aria-label="Secciones">
-      <a href="#conexion">Conexión</a>
-      <a href="#panel">Panel</a>
-      <a href="#ubicacion">Ubicación</a>
-      <a href="#configuracion">Configuración</a>
-      <a href="#pruebas">Pruebas</a>
-    </nav>
+    <div class="cabecera-interior">
+      <h1>VisioGuía</h1>
+      <p class="subtitulo">Asistencia para la movilidad, Facatativá</p>
+      <nav aria-label="Secciones">
+        <a href="#conexion">Conexión</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#panel">Panel</a>
+        <a href="#ubicacion">Ubicación</a>
+        <a href="#configuracion">Configuración</a>
+        <a href="#pruebas">Pruebas</a>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -39,6 +42,15 @@
       </div>
       <p id="estadoConexion" class="estado" role="status">Desconectado</p>
       <p class="nota">La app se comunica con el dispositivo por MQTT (broker público HiveMQ). El modo demostración genera lecturas simuladas sin necesidad de dispositivo.</p>
+    </section>
+
+    <section id="simulador" aria-labelledby="t-simulador">
+      <h2 id="t-simulador">Dispositivo simulado (Wokwi)</h2>
+      <p class="nota">Este es el prototipo VisioGuía (ESP32, dos sensores ultrasónicos, MPU6050, zumbador, LED de vibración y botón) ejecutando el firmware real en el simulador Wokwi. Pulse el botón verde de reproducir, espere a que el monitor diga «MQTT=ok» y luego pulse <strong>Conectar</strong>. Haga clic en un sensor ultrasónico para mover la distancia del obstáculo y vea la alerta aquí mismo.</p>
+      <div class="simulador-marco">
+        <iframe id="wokwi" title="Simulador Wokwi del dispositivo VisioGuía" src="https://wokwi.com/projects/482359263720241153" loading="lazy" allow="fullscreen; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <p class="nota"><a href="https://wokwi.com/projects/482359263720241153" target="_blank" rel="noopener">Abrir el simulador en una pestaña nueva</a></p>
     </section>
 
     <section id="panel" aria-labelledby="t-panel">
@@ -151,9 +163,9 @@
 
       <p id="estadoPrueba" class="estado" role="status"></p>
 
-      <div class="tabla-caja">
+      <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="titulo-tabla-pruebas">
         <table>
-          <caption>Pruebas registradas</caption>
+          <caption id="titulo-tabla-pruebas">Pruebas registradas</caption>
           <thead>
             <tr><th scope="col">Código</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col">Detalle</th><th scope="col">Resultado</th></tr>
           </thead>
