@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="VisioGuía: aplicación acompañante del sistema de asistencia para personas con discapacidad visual.">
+  <title>VisioGuía - Aplicación acompañante</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="salto" href="#panel">Saltar al panel en vivo</a>
+
+  <header class="cabecera">
+    <h1>VisioGuía</h1>
+    <p class="subtitulo">Asistencia para la movilidad, Facatativá</p>
+    <nav aria-label="Secciones">
+      <a href="#conexion">Conexión</a>
+      <a href="#panel">Panel</a>
+      <a href="#ubicacion">Ubicación</a>
+      <a href="#configuracion">Configuración</a>
+      <a href="#pruebas">Pruebas</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="conexion" aria-labelledby="t-conexion">
+      <h2 id="t-conexion">Conexión</h2>
+      <div class="fila">
+        <label for="deviceId">ID de dispositivo</label>
+        <input id="deviceId" type="text" value="vg-001" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="fila botones">
+        <button id="btnConectar" type="button">Conectar</button>
+        <button id="btnDemo" type="button" aria-pressed="false">Modo demostración: apagado</button>
+      </div>
+      <p id="estadoConexion" class="estado" role="status">Desconectado</p>
+      <p class="nota">La app se comunica con el dispositivo por MQTT (broker público HiveMQ). El modo demostración genera lecturas simuladas sin necesidad de dispositivo.</p>
+    </section>
+
+    <section id="panel" aria-labelledby="t-panel">
+      <h2 id="t-panel">Panel en vivo</h2>
+      <div id="zonaGlobal" class="zona zona-sin-dato" role="status" aria-live="polite" aria-atomic="true">
+        <span class="zona-etiqueta">Zona</span>
+        <span id="zonaTexto" class="zona-texto">SIN DATOS</span>
+      </div>
+      <div class="medidas">
+        <div class="medida" id="cajaBajo">
+          <h3>Sensor bajo (frontal)</h3>
+          <p class="valor"><span id="dBajo">--</span><span class="unidad"> cm</span></p>
+          <p id="zBajo" class="zona-mini">Sin datos</p>
+        </div>
+        <div class="medida" id="cajaAlto">
+          <h3>Sensor alto (elevado)</h3>
+          <p class="valor"><span id="dAlto">--</span><span class="unidad"> cm</span></p>
+          <p id="zAlto" class="zona-mini">Sin datos</p>
+        </div>
+      </div>
+      <p id="extra" class="nota">Rumbo: -- | Movimiento: -- | Señal WiFi: --</p>
+      <div id="anuncio" class="sr-solo" aria-live="assertive" aria-atomic="true"></div>
+
+      <div class="interruptores">
+        <label class="interruptor"><input id="chkVoz" type="checkbox" checked> <span>Voz activada</span></label>
+        <label class="interruptor"><input id="chkVibracion" type="checkbox" checked> <span>Vibración activada</span></label>
+      </div>
+      <p id="avisoVibracion" class="nota" hidden>Este dispositivo no admite vibración desde el navegador.</p>
+    </section>
+
+    <section id="ubicacion" aria-labelledby="t-ubicacion">
+      <h2 id="t-ubicacion">Ubicación</h2>
+      <div class="fila">
+        <label for="fuenteUbi">Fuente de ubicación</label>
+        <select id="fuenteUbi">
+          <option value="prueba" selected>Ubicación de prueba (Facatativá)</option>
+          <option value="gps">GPS del teléfono</option>
+        </select>
+      </div>
+      <div class="fila botones">
+        <button id="btnDonde" type="button">¿Dónde estoy?</button>
+      </div>
+      <dl class="datos">
+        <dt>Latitud</dt><dd id="lat">--</dd>
+        <dt>Longitud</dt><dd id="lon">--</dd>
+        <dt>Precisión</dt><dd id="prec">--</dd>
+        <dt>Dirección aproximada</dt><dd id="dir">--</dd>
+      </dl>
+      <p id="estadoUbi" class="estado" role="status"></p>
+      <div id="mapa" role="img" aria-label="Mapa con la ubicación actual"></div>
+      <p class="nota">También se activa al pulsar el botón físico del dispositivo.</p>
+    </section>
+
+    <section id="configuracion" aria-labelledby="t-config">
+      <h2 id="t-config">Configuración</h2>
+      <div class="fila">
+        <label for="umPrecaucion">Umbral de precaución (cm)</label>
+        <input id="umPrecaucion" type="number" min="20" max="400" value="150" inputmode="numeric">
+      </div>
+      <div class="fila">
+        <label for="umPeligro">Umbral de peligro (cm)</label>
+        <input id="umPeligro" type="number" min="5" max="399" value="80" inputmode="numeric">
+      </div>
+      <div class="fila botones">
+        <button id="btnConfig" type="button">Enviar umbrales al dispositivo</button>
+      </div>
+      <p id="estadoConfig" class="estado" role="status"></p>
+    </section>
+
+    <section id="pruebas" aria-labelledby="t-pruebas">
+      <h2 id="t-pruebas">Registro de pruebas</h2>
+
+      <div class="prueba">
+        <h3>Prueba de latencia</h3>
+        <div class="fila">
+          <label for="nPing">Número de muestras</label>
+          <input id="nPing" type="number" min="1" max="50" value="10" inputmode="numeric">
+        </div>
+        <button id="btnLatencia" type="button">Ejecutar prueba de latencia</button>
+      </div>
+
+      <div class="prueba">
+        <h3>Prueba de distancia</h3>
+        <div class="fila">
+          <label for="distReal">Distancia real medida con cinta (cm)</label>
+          <input id="distReal" type="number" min="1" max="400" step="0.1" inputmode="decimal">
+        </div>
+        <div class="fila">
+          <label for="sensorPrueba">Sensor</label>
+          <select id="sensorPrueba">
+            <option value="bajo">Bajo (frontal)</option>
+            <option value="alto">Alto (elevado)</option>
+          </select>
+        </div>
+        <div class="fila botones">
+          <button id="btnDistancia" type="button">Registrar prueba de distancia</button>
+          <button id="btnZonas" type="button">Prueba de zonas</button>
+        </div>
+        <p class="nota">La prueba de zonas compara la zona esperada según los umbrales con la que reporta el dispositivo para la distancia real ingresada.</p>
+      </div>
+
+      <div class="prueba">
+        <h3>Prueba de comunicación</h3>
+        <div class="fila">
+          <label for="ventana">Ventana de observación (segundos)</label>
+          <input id="ventana" type="number" min="3" max="120" value="10" inputmode="numeric">
+        </div>
+        <button id="btnComunicacion" type="button">Ejecutar prueba de comunicación</button>
+      </div>
+
+      <p id="estadoPrueba" class="estado" role="status"></p>
+
+      <div class="tabla-caja">
+        <table>
+          <caption>Pruebas registradas</caption>
+          <thead>
+            <tr><th scope="col">Código</th><th scope="col">Tipo</th><th scope="col">Fecha</th><th scope="col">Detalle</th><th scope="col">Resultado</th></tr>
+          </thead>
+          <tbody id="tbodyPruebas"></tbody>
+        </table>
+      </div>
+      <div class="fila botones">
+        <button id="btnCsv" type="button">Exportar CSV</button>
+        <button id="btnBorrar" type="button" class="secundario">Borrar registro</button>
+      </div>
+      <p class="nota">El registro se guarda solo en este navegador y no incluye datos personales.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>VisioGuía, prototipo académico (UNAD). Autora: Erica Estefania Argumero Chacón. No reemplaza el bastón blanco ni otras ayudas de movilidad.</p>
+  </footer>
+
+  <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
