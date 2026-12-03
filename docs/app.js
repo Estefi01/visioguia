@@ -49,7 +49,7 @@ function vibrar(patron) {
 function procesarTelemetria(obj) {
   const tel = normalizarTelemetria(obj);
   if (!tel) return;
-  estado.recibidos.push(Date.now());
+  estado.recibidos.push({ t: Date.now(), seq: tel.seq });
   if (estado.recibidos.length > 2000) estado.recibidos.splice(0, 1000);
   estado.ultima = tel;
   const zB = typeof obj.zona_bajo === 'string' ? obj.zona_bajo : clasificarZona(tel.dBajo, estado.umbrales);
@@ -296,11 +296,15 @@ async function pruebaComunicacion() {
   $('btnComunicacion').disabled = true;
   const inicio = Date.now();
   for (let i = seg; i > 0; i--) { mensajeEstado($('estadoPrueba'), `Comunicación: observando, faltan ${i} s...`); await new Promise((r) => setTimeout(r, 1000)); }
-  const recibidos = estado.recibidos.filter((x) => x >= inicio).length;
-  const esperados = mensajesEsperados(seg, 300);
+  // Se cuentan los mensajes por número de secuencia: los huecos de la secuencia son mensajes perdidos.
+  // Así la prueba no depende de la velocidad del simulador (Wokwi puede correr por debajo del tiempo real).
+  const ventana = estado.recibidos.filter((x) => x.t >= inicio);
+  const recibidos = ventana.length;
+  const seqs = ventana.map((x) => x.seq);
+  const esperados = recibidos ? Math.max(...seqs) - Math.min(...seqs) + 1 : mensajesEsperados(seg, 300);
   const tasa = tasaEntrega(recibidos, esperados);
   const ok = tasa >= 90;
-  guardarPrueba('PC', 'Comunicación', `Ventana=${seg} s, recibidos=${recibidos}, esperados=${esperados}, entrega=${tasa.toFixed(1)} %`, ok ? 'Aprobada' : 'No aprobada');
+  guardarPrueba('PC', 'Comunicación', `Ventana=${seg} s, recibidos=${recibidos}, esperados por secuencia=${esperados}, entrega=${tasa.toFixed(1)} %`, ok ? 'Aprobada' : 'No aprobada');
   mensajeEstado($('estadoPrueba'), `Tasa de entrega ${tasa.toFixed(1)} % (${recibidos} de ${esperados}).`, ok ? 'ok' : 'error');
   $('btnComunicacion').disabled = false;
 }
