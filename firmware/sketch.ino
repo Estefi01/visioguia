@@ -174,10 +174,12 @@ void actualizarMpu() {
 // ---------------------------- WiFi / MQTT ----------------------------
 void mantenerWifi() {
   if (WiFi.status() == WL_CONNECTED) return;
-  if (millis() - tIntentoWifi < 5000 && tIntentoWifi != 0) return;
+  // Se da tiempo suficiente a la asociación antes de reintentar (evita cortar un intento en curso).
+  if (millis() - tIntentoWifi < 15000 && tIntentoWifi != 0) return;
+  bool primerIntento = (tIntentoWifi == 0);
   tIntentoWifi = millis();
   Serial.println("[WiFi] Conectando a " + String(WIFI_SSID) + "...");
-  WiFi.disconnect();
+  if (!primerIntento) WiFi.disconnect();
   WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
 }
 
@@ -323,6 +325,16 @@ void setup() {
   for (int i = 0; i < N_MUESTRAS; i++) { bufBajo[i] = -1; bufAlto[i] = -1; }
 
   WiFi.mode(WIFI_STA);
+  // Conexión inicial con espera acotada (máx. 20 s). Si no hay red, el
+  // dispositivo sigue funcionando de forma autónoma y reintenta en el loop.
+  Serial.print("[WiFi] Conectando a " + String(WIFI_SSID));
+  WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
+  tIntentoWifi = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - tIntentoWifi < 20000) {
+    delay(250);
+    Serial.print(".");
+  }
+  Serial.println(WiFi.status() == WL_CONNECTED ? " conectado" : " sin red (modo autónomo)");
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(512);
   mqtt.setCallback(alRecibirMensaje);

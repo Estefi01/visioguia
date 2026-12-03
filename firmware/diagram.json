@@ -3,49 +3,240 @@
   "author": "Erica Estefania Argumero Chacón",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-hc-sr04", "id": "us_bajo", "top": -160, "left": -150, "attrs": { "distance": "200" } },
-    { "type": "wokwi-hc-sr04", "id": "us_alto", "top": -160, "left": 90, "attrs": { "distance": "200" } },
-    { "type": "wokwi-mpu6050", "id": "imu", "top": 250, "left": -200, "attrs": {} },
-    { "type": "wokwi-buzzer", "id": "bz1", "top": 250, "left": 40, "attrs": { "volume": "0.1" } },
-    { "type": "wokwi-led", "id": "led_bajo", "top": 250, "left": 140, "attrs": { "color": "red" } },
-    { "type": "wokwi-led", "id": "led_alto", "top": 250, "left": 200, "attrs": { "color": "yellow" } },
-    { "type": "wokwi-resistor", "id": "r1", "top": 190, "left": 130, "attrs": { "value": "220" } },
-    { "type": "wokwi-resistor", "id": "r2", "top": 190, "left": 190, "attrs": { "value": "220" } },
-    { "type": "wokwi-pushbutton", "id": "btn1", "top": 100, "left": 280, "attrs": { "color": "green" } }
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us_bajo",
+      "top": -190,
+      "left": -290,
+      "attrs": {
+        "distance": "200"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us_alto",
+      "top": -190,
+      "left": 130,
+      "attrs": {
+        "distance": "200"
+      }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu",
+      "top": 40,
+      "left": -250,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -10,
+      "left": 230,
+      "attrs": {
+        "volume": "0.1"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bajo",
+      "top": 110,
+      "left": 250,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_alto",
+      "top": 110,
+      "left": 320,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 185,
+      "left": 240,
+      "attrs": {
+        "value": "220"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 185,
+      "left": 310,
+      "attrs": {
+        "value": "220"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 260,
+      "left": 230,
+      "attrs": {
+        "color": "green"
+      }
+    }
   ],
   "connections": [
-    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
-    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
-
-    [ "us_bajo:VCC", "esp:VIN", "red", [ "v0" ] ],
-    [ "us_bajo:GND", "esp:GND.2", "black", [ "v0" ] ],
-    [ "us_bajo:TRIG", "esp:D4", "green", [ "v0" ] ],
-    [ "us_bajo:ECHO", "esp:D16", "blue", [ "v0" ] ],
-
-    [ "us_alto:VCC", "esp:VIN", "red", [ "v0" ] ],
-    [ "us_alto:GND", "esp:GND.2", "black", [ "v0" ] ],
-    [ "us_alto:TRIG", "esp:D17", "green", [ "v0" ] ],
-    [ "us_alto:ECHO", "esp:D5", "blue", [ "v0" ] ],
-
-    [ "imu:VCC", "esp:3V3", "red", [ "v0" ] ],
-    [ "imu:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "imu:SCL", "esp:D22", "purple", [ "v0" ] ],
-    [ "imu:SDA", "esp:D21", "orange", [ "v0" ] ],
-
-    [ "bz1:1", "esp:GND.1", "black", [ "v0" ] ],
-    [ "bz1:2", "esp:D25", "gold", [ "v0" ] ],
-
-    [ "esp:D26", "r1:1", "red", [ "v0" ] ],
-    [ "r1:2", "led_bajo:A", "red", [ "v0" ] ],
-    [ "led_bajo:C", "esp:GND.1", "black", [ "v0" ] ],
-
-    [ "esp:D27", "r2:1", "yellow", [ "v0" ] ],
-    [ "r2:2", "led_alto:A", "yellow", [ "v0" ] ],
-    [ "led_alto:C", "esp:GND.1", "black", [ "v0" ] ],
-
-    [ "btn1:1.l", "esp:D14", "green", [ "v0" ] ],
-    [ "btn1:2.l", "esp:GND.1", "black", [ "v0" ] ]
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "us_bajo:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "us_bajo:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "us_bajo:TRIG",
+      "esp:D4",
+      "green",
+      []
+    ],
+    [
+      "us_bajo:ECHO",
+      "esp:RX2",
+      "blue",
+      []
+    ],
+    [
+      "us_alto:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "us_alto:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "us_alto:TRIG",
+      "esp:TX2",
+      "green",
+      []
+    ],
+    [
+      "us_alto:ECHO",
+      "esp:D5",
+      "blue",
+      []
+    ],
+    [
+      "imu:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "imu:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "imu:SCL",
+      "esp:D22",
+      "purple",
+      []
+    ],
+    [
+      "imu:SDA",
+      "esp:D21",
+      "orange",
+      []
+    ],
+    [
+      "bz1:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bz1:2",
+      "esp:D25",
+      "gold",
+      []
+    ],
+    [
+      "esp:D26",
+      "r1:1",
+      "red",
+      []
+    ],
+    [
+      "r1:2",
+      "led_bajo:A",
+      "red",
+      []
+    ],
+    [
+      "led_bajo:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D27",
+      "r2:1",
+      "yellow",
+      []
+    ],
+    [
+      "r2:2",
+      "led_alto:A",
+      "yellow",
+      []
+    ],
+    [
+      "led_alto:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "btn1:1.l",
+      "esp:D14",
+      "green",
+      []
+    ],
+    [
+      "btn1:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ]
   ],
   "dependencies": {}
 }
