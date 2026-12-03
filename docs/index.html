@@ -5,18 +5,148 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08746F">
   <meta name="description" content="VisioGuía: aplicación acompañante del sistema de asistencia para personas con discapacidad visual.">
-  <title>VisioGuía - Aplicación acompañante</title>
+  <title>VisioGuía | Asistencia para la movilidad</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    [hidden] { display: none !important; }
+    .portada {
+      max-width: none;
+      min-height: 100svh;
+      padding: 0 clamp(1.2rem, 6vw, 6rem);
+      color: #effcf7;
+      background:
+        radial-gradient(ellipse at 86% 19%, #245e51 0%, transparent 45%),
+        radial-gradient(ellipse at 18% 96%, #153b34 0%, transparent 45%), #102822;
+    }
+    .portada-interior { max-width: 76rem; margin: auto; }
+    .portada-barra {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: .8rem; min-height: 5.5rem; padding: .75rem 0; border-bottom: 1px solid #49645c;
+    }
+    .marca { display: inline-flex; align-items: center; gap: .75rem; color: inherit; font-weight: 800; letter-spacing: -.02em; }
+    .marca img { width: 2.35rem; height: 2.35rem; border-radius: .75rem; }
+    .acceso-boton {
+      min-height: 3rem; padding: .6rem 1.1rem; border: 1px solid #9ee9c7;
+      border-radius: .65rem; background: #b7f3d7; color: #122f27; font-weight: 750;
+    }
+    .acceso-boton:hover { background: #defbe9; color: #122f27; }
+    .portada :focus-visible { outline-color: #b7f3d7; }
+    .hero {
+      display: grid; grid-template-columns: 1.04fr .96fr; align-items: center;
+      gap: clamp(1.75rem, 6vw, 5rem); padding: clamp(2.5rem, 8vw, 6.25rem) 0;
+    }
+    .hero-contexto { margin: 0 0 1.15rem; color: #aee8d0; font-size: .92rem; font-weight: 700; }
+    .hero h1 {
+      max-width: 11ch; margin: 0; font: 500 clamp(2.85rem, 6.2vw, 6.2rem)/.98 Georgia, serif;
+      letter-spacing: -.055em; text-wrap: balance;
+    }
+    .hero-texto { max-width: 32rem; margin: 1.5rem 0 1.8rem; color: #c9ddd4; font-size: clamp(1rem, 2vw, 1.25rem); }
+    .hero-lista { display: flex; flex-wrap: wrap; gap: .45rem 1rem; list-style: none; padding: 0; margin: 1.6rem 0 0; color: #b5d3c5; font-size: .88rem; }
+    .hero-lista li { display: flex; align-items: center; gap: .45rem; }
+    .hero-lista li::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: #a1e4c6; }
+    .ilustracion {
+      display: grid; align-items: center; min-height: 25rem; margin: 0;
+      padding: 1.2rem; overflow: hidden; border: 1px solid #51776b; border-radius: 1.8rem;
+      background: radial-gradient(ellipse at 50% 54%, #2c6658 0%, #1b4238 59%, #19392f 100%);
+    }
+    .radar {
+      position: relative; display: grid; place-items: center; width: min(100%, 21rem);
+      aspect-ratio: 1; margin: auto; border-radius: 50%; border: 1px solid #659183;
+      background: repeating-radial-gradient(circle, transparent 0 2.45rem, #6c9b8a80 2.5rem 2.55rem);
+    }
+    .radar::before, .radar::after { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid #659183; }
+    .radar::after { rotate: 90deg; }
+    .radar-foco {
+      z-index: 1; display: grid; place-items: center; width: 42%; aspect-ratio: 1;
+      border: 1px solid #92d0b9; border-radius: 1.55rem; background: #173e33;
+      box-shadow: 0 0 46px #8ee9c755;
+    }
+    .radar-foco img { width: 72%; border-radius: 1rem; }
+    .radar-senal { position: absolute; z-index: 1; width: .85rem; height: .85rem; border: 2px solid #202d24; border-radius: 50%; }
+    .radar-senal-baja { top: 23%; right: 19%; background: #f9d391; box-shadow: 0 0 0 .4rem #f9d39133; }
+    .radar-senal-alta { bottom: 17%; left: 22%; background: #b7f3d7; box-shadow: 0 0 0 .4rem #b7f3d733; }
+    .portada-pie { margin: 0; padding: 1rem 0 1.4rem; border-top: 1px solid #49645c; color: #b5d3c5; font-size: .88rem; }
+    .acceso {
+      width: min(29rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+      padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid #adc6b9; border-radius: 1.35rem;
+      background: #f6fbf7; color: #183d31; box-shadow: 0 24px 85px #091a15a6;
+    }
+    .acceso::backdrop { background: #091a15bf; }
+    .acceso-cabecera { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+    .acceso-cabecera button { flex: 0 0 auto; padding: .35rem .65rem; }
+    .acceso label { display: block; margin: .85rem 0 .25rem; font-weight: 700; }
+    .acceso input { width: 100%; }
+    .acceso-datos { padding: .65rem .85rem; border-radius: .6rem; background: #e4f4e9; font-size: .93rem; }
+    .acceso-error { min-height: 1.5rem; margin: .7rem 0; color: #8a302e; font-weight: 650; }
+    .acceso-enviar { width: 100%; }
+    .cabecera-superior { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+    .salir-demo { background: transparent; border-color: #a5e8db; color: #fff; }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; }
+      .ilustracion { min-height: 16rem; }
+      .radar { width: min(100%, 16rem); }
+    }
+  </style>
 </head>
 <body>
+
+  <main id="portada" class="portada">
+    <div class="portada-interior">
+      <div class="portada-barra">
+        <span class="marca"><img src="icon.svg" alt="">VisioGuía</span>
+        <button type="button" class="acceso-boton" data-abrir-acceso>Iniciar sesión</button>
+      </div>
+      <div class="hero">
+        <div>
+          <p class="hero-contexto">Tecnología asistiva en Facatativá</p>
+          <h1 id="titulo-portada" tabindex="-1">Asistencia para la movilidad urbana</h1>
+          <p class="hero-texto">Explora cómo el prototipo detecta obstáculos a dos alturas y comunica su cercanía mediante alertas de voz, sonido y vibración.</p>
+          <button type="button" class="acceso-boton" data-abrir-acceso>Entrar a la demostración</button>
+          <ul class="hero-lista">
+            <li>Simulador ESP32</li><li>Panel en vivo</li><li>Registro de pruebas</li>
+          </ul>
+        </div>
+        <figure class="ilustracion" aria-hidden="true">
+          <div class="radar">
+            <span class="radar-senal radar-senal-baja"></span>
+            <span class="radar-senal radar-senal-alta"></span>
+            <span class="radar-foco"><img src="icon.svg" alt=""></span>
+          </div>
+        </figure>
+      </div>
+      <p class="portada-pie">Prototipo académico de Ingeniería de Sistemas · UNAD · Erica Estefania Argumero Chacón</p>
+      <noscript><p>Activa JavaScript para acceder a la demostración.</p></noscript>
+    </div>
+  </main>
+  <dialog id="acceso" class="acceso" aria-labelledby="titulo-acceso">
+    <div class="acceso-cabecera">
+      <h2 id="titulo-acceso">Acceso a VisioGuía</h2>
+      <button type="button" id="cerrar-acceso" class="secundario">Cerrar</button>
+    </div>
+    <p class="acceso-datos">Usuario <strong>estefidemo</strong> · Contraseña <strong>1234</strong></p>
+    <form id="form-acceso">
+      <label for="usuario-demo">Usuario</label>
+      <input id="usuario-demo" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      <label for="clave-demo">Contraseña</label>
+      <input id="clave-demo" name="clave" type="password" autocomplete="current-password" inputmode="numeric" required>
+      <p id="error-acceso" class="acceso-error" role="alert"></p>
+      <button type="submit" class="acceso-enviar">Entrar al prototipo</button>
+    </form>
+  </dialog>
+
+  <div id="aplicacion" hidden>
   <a class="salto" href="#panel">Saltar al panel en vivo</a>
 
   <header class="cabecera">
     <div class="cabecera-interior">
-      <h1>VisioGuía</h1>
+      <div class="cabecera-superior">
+        <h1 id="titulo-app" tabindex="-1">VisioGuía</h1>
+        <button id="salir-demo" class="salir-demo" type="button">Cerrar sesión</button>
+      </div>
       <p class="subtitulo">Asistencia para la movilidad, Facatativá</p>
       <nav aria-label="Secciones">
         <a href="#conexion">Conexión</a>
@@ -183,6 +313,68 @@
   <footer>
     <p>VisioGuía, prototipo académico (UNAD). Autora: Erica Estefania Argumero Chacón. No reemplaza el bastón blanco ni otras ayudas de movilidad.</p>
   </footer>
+
+
+  </div>
+
+  <script>
+    (() => {
+      const claveSesion = 'visioguia-acceso-demo';
+      const portada = document.getElementById('portada');
+      const app = document.getElementById('aplicacion');
+      const acceso = document.getElementById('acceso');
+      const formulario = document.getElementById('form-acceso');
+      const error = document.getElementById('error-acceso');
+      const usuario = document.getElementById('usuario-demo');
+      const clave = document.getElementById('clave-demo');
+
+      function mostrarAplicacion(enfocar) {
+        portada.hidden = true;
+        app.hidden = false;
+        const seccion = document.getElementById(location.hash.slice(1));
+        if (seccion && app.contains(seccion)) {
+          seccion.scrollIntoView();
+        } else {
+          window.scrollTo(0, 0);
+        }
+        if (enfocar) {
+          document.getElementById('titulo-app').focus({ preventScroll: true });
+        }
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+
+      for (const boton of document.querySelectorAll('[data-abrir-acceso]')) {
+        boton.addEventListener('click', () => acceso.showModal());
+      }
+      document.getElementById('cerrar-acceso').addEventListener('click', () => acceso.close());
+      acceso.addEventListener('close', () => {
+        formulario.reset();
+        error.textContent = '';
+      });
+
+      formulario.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        if (usuario.value.trim().toLowerCase() !== 'estefidemo' || clave.value !== '1234') {
+          error.textContent = 'Revisa el usuario y la contraseña de demostración.';
+          clave.focus();
+          return;
+        }
+        try { sessionStorage.setItem(claveSesion, 'activa'); } catch {}
+        acceso.close();
+        mostrarAplicacion(true);
+      });
+
+      document.getElementById('salir-demo').addEventListener('click', () => {
+        try { sessionStorage.removeItem(claveSesion); } catch {}
+        history.replaceState(null, '', location.pathname + location.search);
+        location.reload();
+      });
+
+      try {
+        if (sessionStorage.getItem(claveSesion) === 'activa') mostrarAplicacion(false);
+      } catch {}
+    })();
+  </script>
 
   <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

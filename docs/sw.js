@@ -1,5 +1,5 @@
 // Service worker de VisioGuía: cachea los archivos propios para uso sin conexión.
-const VERSION = 'visioguia-v3';
+const VERSION = 'visioguia-v4';
 const ARCHIVOS = ['./', './index.html', './styles.css', './app.js', './logic.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
