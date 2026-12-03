@@ -154,7 +154,7 @@ h3 {
 
 label { font-weight: 650; }
 
-input[type="text"], input[type="number"], select {
+input[type="text"], input[type="password"], input[type="number"], select {
   width: 100%;
   min-height: 3rem;
   padding: .55rem .75rem;
